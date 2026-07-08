@@ -29,12 +29,30 @@ async function getAllRecipes() {
 }
 
 // 2. getOneRecipe(index)
+// This is an asynchronous helper function.
+// It accepts one parameter, "index", which tells us which recipe we want.
 async function getOneRecipe(index) {
+
+  // Read the contents of the recipes-data.json file.
+  // "await" pauses the function until the file has been read.
+  // "utf8" tells Node to return the file as readable text instead of raw binary data.
   const data = await fs.readFile("recipes-data.json", "utf8");
+
+  // Convert the JSON text into a JavaScript array/object
+  // so we can work with it in our code.
   const parsedData = JSON.parse(data);
+
+  // Grab one recipe from the array using the index that was passed into the function.
+  // For example:
+  // index = 0 → first recipe
+  // index = 1 → second recipe
   const recipe = parsedData[index];
+
+  // Send that single recipe back to whatever called this function.
   return recipe;
 }
+
+
 // 3. getAllRecipeNames()
 
 async function getAllRecipeNames() {
@@ -80,12 +98,24 @@ app.get("/get-all-recipes", async (req, res) => {
 
 // 2. GET /get-one-recipe/:index
 
+// Create a GET endpoint.
+// The ":index" is a dynamic route parameter (a placeholder) that can be any number.
+// Example requests:
+// /get-one-recipe/0
+// /get-one-recipe/2
 app.get("/get-one-recipe/:index", async (req, res) => {
-    //store the index into a variable
+
+    // Get the index from the URL.
+    // req.params.index is a string, so convert it to a number.
     const recipeIndex = Number(req.params.index);
-  // call the helper function, store in variable, The helper function returns exactly one book.
+
+    // Call the helper function and wait for it to finish.
+    // Pass in the recipe index we got from the URL.
+    // The helper function returns one recipe.
     const recipe = await getOneRecipe(recipeIndex);
-    // send json data back as a response
+
+    // Send the recipe back to the client as JSON.
+    // Express automatically converts the JavaScript object into JSON.
     res.json(recipe);
 });
 
